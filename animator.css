@@ -1,0 +1,441 @@
+/* All styling for the Animator app. The .gleam files only attach class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+.drawing-select,
+.color-palette-button,
+.color-palette-option,
+.color-mode-button,
+.color-mode-option {
+  padding: 6px 8px;
+  background: #0d0d1a;
+  color: #d4c5a0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+}
+.drawing-select {
+  margin: 10px 14px 0;
+}
+.code-error {
+  flex: 1;
+  min-width: 0;
+  color: #ff8a80;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cm-error-line {
+  text-decoration: underline wavy #ff8a80;
+  text-underline-offset: 3px;
+}
+.cm-error-message {
+  color: #ff8a80;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 2px 0 8px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the animation pane. Taken out of the flex row so
+   the path text beside it cannot slide the canvas, or the menus on it, off
+   the drawing. */
+.canvas-frame {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  margin: auto;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #0a0a14;
+}
+
+/* Color-palette menu on the canvas. The closed control and each row use the
+   drawing menu's colours; both show swatches and no palette name. */
+.color-palette {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  margin: 0;
+}
+.color-palette-button,
+.color-palette-option {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  line-height: 0;
+}
+.color-palette-button {
+  position: relative;
+  z-index: 2;
+}
+.color-palette-button:hover,
+.color-palette-option:hover,
+.color-mode-button:hover,
+.color-mode-option:hover {
+  background: #1a1a3e;
+}
+.color-palette-option.is-selected,
+.color-mode-option.is-selected {
+  border-color: #89ddff;
+  background: #1a1a3e;
+}
+.color-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+.color-palette-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.swatches {
+  display: flex;
+  gap: 3px;
+}
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  border: 1px solid #3a3a5e;
+  flex-shrink: 0;
+}
+.swatch.is-empty {
+  background: transparent;
+  border-style: dashed;
+}
+/* The fourth row. The hit target selects the row; the inputs and the add
+   control sit above it so a click opens the picker or grows the row. */
+.custom-palette {
+  position: relative;
+  gap: 6px;
+}
+.custom-palette-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.swatch-input,
+.add-swatch,
+.delete-palette {
+  position: relative;
+  z-index: 1;
+}
+.swatch-input {
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.swatch-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.swatch-input::-webkit-color-swatch,
+.swatch-input::-moz-color-swatch {
+  border: none;
+  border-radius: 1px;
+}
+.swatch-input.is-empty::-webkit-color-swatch,
+.swatch-input.is-empty::-moz-color-swatch {
+  opacity: 0;
+}
+.add-swatch,
+.delete-palette {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 2px;
+  background: #0d0d1a;
+  color: #d4c5a0;
+  font: 13px/12px system-ui, sans-serif;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.new-palette {
+  line-height: 1;
+  color: #d4c5a0;
+}
+
+/* Line-coloring menu, same control as the palette menu, on the canvas's
+   upper left. The closed control and the row show the mode name. */
+.color-mode {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+  margin: 0;
+}
+/* The show-code button sits in this corner while the code column is hidden. */
+.app.code-hidden .color-mode {
+  left: 48px;
+}
+.color-mode-button,
+.color-mode-option {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  line-height: 1;
+  white-space: nowrap;
+}
+.color-mode-button {
+  position: relative;
+  z-index: 2;
+}
+.color-mode-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+.color-mode-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Shape and speed sliders, with pause and play to their right. */
+.playback {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.slider-stack {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.transport {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+.transport .icon-btn {
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+}
+.icon-btn.is-paused {
+  background: #3a3a5e;
+  border-color: #89ddff;
+  color: #cfe3ff;
+}
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d4c5a0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+.slider-label { width: 48px; flex-shrink: 0; }
+.slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: #89ddff;
+}
+.slider-value {
+  width: 40px;
+  text-align: right;
+  color: #cfe3ff;
+}
+
